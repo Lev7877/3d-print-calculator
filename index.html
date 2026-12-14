@@ -148,7 +148,7 @@ const F={
   {id:'volume',l:'Объём модели',u:'см³',v:60,s:5,m:'volume'},
   {id:'th',l:'Время печати, часы',u:'ч',v:'',s:1,ph:'авто'},
   {id:'tm',l:'и минуты',u:'мин',v:'',s:5,ph:'авто'},
-  {id:'flow',l:'Подача для авто-времени',u:'мм³/с',v:10,s:1}],
+  {id:'flow',l:'Подача для авто-времени',u:'мм³/с',v:4,s:0.5}],
  mat:[{id:'price',l:'Цена за кг',u:'руб.',v:1090,s:50},{id:'dens',l:'Плотность',u:'г/см³',v:1.24,s:.01}],
  printer:[
   {id:'power',l:'Мощность',u:'Вт',v:200,s:10},{id:'tariff',l:'Тариф',u:'руб./кВт·ч',v:6,s:.1},
@@ -161,7 +161,7 @@ const $=id=>document.getElementById(id);
 const all=Object.values(F).flat();
 const DEF={...EXTRA};all.forEach(f=>DEF[f.id]=f.v);
 let S={...DEF};
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S={...DEF,...o}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){if(o.flow==10)delete o.flow;S={...DEF,...o}}}catch(e){}
 if(!MATS.some(m=>m.n===S.mat))S.mat='Свой';
 
 const stepper=f=>`<label class="f" data-m="${f.m||''}"><span class="lb">${f.l}</span><span class="st"><button type="button" data-d="-1" data-f="${f.id}" aria-label="Меньше: ${f.l}">−</button><input id="${f.id}" inputmode="decimal" autocomplete="off" placeholder="${f.ph||''}"><i>${f.u}</i><button type="button" data-d="1" data-f="${f.id}" aria-label="Больше: ${f.l}">+</button></span></label>`;
