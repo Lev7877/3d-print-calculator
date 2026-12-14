@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Калькулятор 3D-печати</title>
-<meta name="claude:search" content="Калькулятор стоимости 3D-печати: вводишь вес модели или объём, материал, параметры принтера, работу и наценку, справа сразу видна цена за штуку, итог за заказ и разбивка себестоимости. Тёмный дашборд с полями-степперами и сводкой справа. Похоже на калькуляторы себестоимости FDM-печати для мастеров и студий.">
+<meta name="claude:search" content="Калькулятор стоимости 3D-печати: вводишь вес модели или объём, время печати, пластик, стоимость принтера, брак и наценку, справа сразу видна цена за штуку, итог за заказ, разбивка себестоимости и сравнение с рыночной ценой за грамм. Тёмный дашборд с полями-степперами и сводкой справа. Похоже на калькуляторы себестоимости FDM-печати для мастеров и студий.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -82,7 +82,7 @@ aside{background:var(--side);border-left:1px solid var(--line);padding:22px 22px
 <div class="wrap">
 <header>
   <h1>Калькулятор стоимости<br>3D-печати</h1>
-  <div class="tags"><div><b>Себестоимость и цена</b><span>пластик, свет, износ, работа</span></div><div><b>Сохраняет настройки</b><span>в этом браузере</span></div></div>
+  <div class="tags"><div><b>Себестоимость и цена</b><span>пластик, свет, износ, брак</span></div><div><b>Сохраняет настройки</b><span>в этом браузере</span></div></div>
 </header>
 
 <div class="app">
@@ -94,8 +94,9 @@ aside{background:var(--side);border-left:1px solid var(--line);padding:22px 22px
     <p class="hint" id="modelHint"></p>
   </section>
   <section>
-    <h2>Материал</h2>
-    <div class="grid" id="g-mat"><label class="f"><span class="lb">Пластик</span><select id="mat"></select></label></div>
+    <h2>Пластик</h2>
+    <div class="grid" id="g-mat"><label class="f"><span class="lb">Материал</span><select id="mat"></select></label></div>
+    <p class="hint">Цены по умолчанию: Bambu Lab в 3D Outlet, декабрь 2026, без катушки. Впишите свою цену, за сколько купили.</p>
   </section>
   <section>
     <h2>Принтер</h2>
@@ -103,30 +104,15 @@ aside{background:var(--side);border-left:1px solid var(--line);padding:22px 22px
     <p class="hint" id="wearHint"></p>
   </section>
   <section>
-    <h2>Работа</h2>
-    <div class="grid" id="g-work"></div>
-  </section>
-  <section>
-    <h2>Заказ и наценка</h2>
+    <h2>Цена</h2>
     <div class="grid" id="g-order"></div>
-    <div style="margin-top:16px">
-      <span class="lb">Наценка</span>
-      <div class="seg" id="mkSeg"><button data-v="fixed">Фиксированная</button><button data-v="tiers">По весу детали</button></div>
-      <div class="grid" id="g-mkfixed"></div>
-      <div class="tiers" id="g-tiers"></div>
-      <p class="hint" id="mkHint"></p>
-    </div>
-    <div class="grid" style="margin-top:14px">
-      <label class="f"><span class="lb">Срочность</span><select id="urg"><option value="1">Обычная</option><option value="1.3">Быстро, +30%</option><option value="1.5">Срочно, +50%</option><option value="2">Вчера, ×2</option></select></label>
-      <label class="f"><span class="lb">Округлять цену</span><select id="rnd"><option value="0.01">До копеек</option><option value="1">До рубля</option><option value="10">До 10 руб.</option><option value="50">До 50 руб.</option><option value="100">До 100 руб.</option></select></label>
-    </div>
   </section>
 </div>
 
 <aside id="sum"><div class="sticky">
   <div class="cap">Цена за штуку</div>
   <div class="big" id="pp">0 руб.</div>
-  <div class="sub" id="ppSub">Себестоимость, работа и наценка</div>
+  <div class="sub" id="ppSub">Себестоимость плюс наценка</div>
   <div class="tot">
     <div><span>Итого за заказ</span><b id="tt">0</b></div>
     <div><span>Ваш доход</span><b id="pr">0</b></div>
@@ -135,15 +121,16 @@ aside{background:var(--side);border-left:1px solid var(--line);padding:22px 22px
   <div class="bar" id="bar"></div>
   <ul class="rows" id="rows"></ul>
   <div class="meta" id="meta"></div>
+  <p class="hint" id="mkt"></p>
   <div class="acts"><button class="btn pri" id="copy">Скопировать</button><button class="btn" id="reset">Сбросить</button></div>
-  <p class="note" id="note">Вес и время из слайсера точнее любой оценки. Если их нет, калькулятор посчитает примерно.</p>
+  <p class="note">Вес и время берите из слайсера. Если времени нет, калькулятор оценит его по подаче, но для фигурок оценка выходит заниженной.</p>
 </div></aside>
 </div>
 
 <div class="how">
-  <div><h3>Пластик и брак</h3><p>Вес × цена за кг. Сверху запас на брак: процент от пластика, света и износа, ведь при перепечатке тратятся именно они.</p></div>
-  <div><h3>Свет и износ</h3><p>Мощность × часы × тариф. Износ: цена принтера делится на часы работы за срок службы, плюс обслуживание (сопла, ремни, стол) в час.</p></div>
-  <div><h3>Работа и наценка</h3><p>Час печати, моделирование (делится на тираж) и постобработка. Наценка фиксированная или по весу: чем легче деталь, тем больше коэффициент.</p></div>
+  <div><h3>Пластик и брак</h3><p>Вес × цена за кг. Сверху запас на брак: процент от пластика, света и износа, потому что при перепечатке тратятся именно они.</p></div>
+  <div><h3>Время печати</h3><p>Час работы принтера стоит износ плюс свет: цена принтера делится на его ресурс в часах, мощность умножается на тариф. Отдельной ставки за пассивные часы нет.</p></div>
+  <div><h3>Наценка и рынок</h3><p>Наценка идёт на себестоимость. Справа видно цену за грамм: частные мастера берут от 4–10 руб./г, студии 9–26 руб./г.</p></div>
 </div>
 </div>
 
@@ -152,37 +139,33 @@ aside{background:var(--side);border-left:1px solid var(--line);padding:22px 22px
 <script>
 {
 const MATS=[
- {n:'PLA',p:1500,d:1.24},{n:'PETG',p:1600,d:1.27},{n:'ABS',p:1400,d:1.04},{n:'ASA',p:1900,d:1.07},
- {n:'TPU',p:2500,d:1.21},{n:'Нейлон (PA)',p:3500,d:1.14},{n:'PC',p:3000,d:1.20},{n:'Фотополимер',p:3000,d:1.12},{n:'Свой',p:null,d:null}];
+ {n:'PLA Basic / Matte',p:1090,d:1.24},{n:'PLA Lite',p:990,d:1.24},{n:'PLA Silk / Metal',p:1690,d:1.24},
+ {n:'PETG Basic',p:990,d:1.27},{n:'PETG HF',p:1390,d:1.27},{n:'ABS',p:1290,d:1.04},
+ {n:'PLA-CF',p:1790,d:1.26},{n:'TPU 95A HF',p:2990,d:1.22},{n:'Свой',p:null,d:null}];
 const F={
  model:[
-  {id:'weight',l:'Вес детали',u:'г',v:100,s:5,m:'weight'},
-  {id:'volume',l:'Объём модели',u:'см³',v:80,s:5,m:'volume'},
+  {id:'weight',l:'Вес детали',u:'г',v:70,s:5,m:'weight'},
+  {id:'volume',l:'Объём модели',u:'см³',v:60,s:5,m:'volume'},
   {id:'th',l:'Время печати, часы',u:'ч',v:'',s:1,ph:'авто'},
   {id:'tm',l:'и минуты',u:'мин',v:'',s:5,ph:'авто'},
   {id:'flow',l:'Подача для авто-времени',u:'мм³/с',v:10,s:1}],
- mat:[{id:'price',l:'Цена за кг',u:'руб.',v:1500,s:50},{id:'dens',l:'Плотность',u:'г/см³',v:1.24,s:.01}],
+ mat:[{id:'price',l:'Цена за кг',u:'руб.',v:1090,s:50},{id:'dens',l:'Плотность',u:'г/см³',v:1.24,s:.01}],
  printer:[
   {id:'power',l:'Мощность',u:'Вт',v:200,s:10},{id:'tariff',l:'Тариф',u:'руб./кВт·ч',v:6,s:.1},
-  {id:'pcost',l:'Стоимость принтера',u:'руб.',v:60000,s:1000},{id:'life',l:'Срок службы',u:'мес',v:36,s:1},
-  {id:'hpd',l:'Печатает в день',u:'ч',v:8,s:1},{id:'maint',l:'Обслуживание',u:'руб./ч',v:3,s:1}],
- work:[
-  {id:'machine',l:'Ставка за час печати',u:'руб./ч',v:50,s:10},{id:'labor',l:'Ставка мастера',u:'руб./ч',v:500,s:50},
-  {id:'modmin',l:'Моделирование на заказ',u:'мин',v:0,s:15},{id:'postmin',l:'Постобработка на штуку',u:'мин',v:0,s:5}],
- order:[{id:'qty',l:'Количество',u:'шт',v:1,s:1},{id:'scrap',l:'Запас на брак',u:'%',v:10,s:1},{id:'minorder',l:'Минимальный заказ',u:'руб.',v:300,s:50}],
- mkfixed:[{id:'mk',l:'Наценка',u:'%',v:100,s:10}],
- tiers:[{id:'k1',l:'до 50 г',u:'×',v:3,s:.25},{id:'k2',l:'50–100 г',u:'×',v:2,s:.25},{id:'k3',l:'100–200 г',u:'×',v:1.5,s:.25},{id:'k4',l:'200–300 г',u:'×',v:1.25,s:.25},{id:'k5',l:'от 300 г',u:'×',v:1,s:.25}]
+  {id:'pcost',l:'Стоимость принтера',u:'руб.',v:80000,s:1000},{id:'res',l:'Ресурс принтера',u:'ч',v:8000,s:500}],
+ order:[{id:'scrap',l:'Запас на брак',u:'%',v:10,s:1},{id:'mk',l:'Наценка',u:'%',v:100,s:10},{id:'qty',l:'Количество',u:'шт',v:1,s:1}]
 };
-const EXTRA={mode:'weight',mkmode:'fixed',mat:'PLA',infill:20,urg:'1',rnd:'1'};
-const KEY='calc3d.v1';
+const EXTRA={mode:'weight',mat:MATS[0].n,infill:20};
+const KEY='calc3d.v2';
 const $=id=>document.getElementById(id);
 const all=Object.values(F).flat();
 const DEF={...EXTRA};all.forEach(f=>DEF[f.id]=f.v);
 let S={...DEF};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S={...DEF,...o}}catch(e){}
+if(!MATS.some(m=>m.n===S.mat))S.mat='Свой';
 
 const stepper=f=>`<label class="f" data-m="${f.m||''}"><span class="lb">${f.l}</span><span class="st"><button type="button" data-d="-1" data-f="${f.id}" aria-label="Меньше: ${f.l}">−</button><input id="${f.id}" inputmode="decimal" autocomplete="off" placeholder="${f.ph||''}"><i>${f.u}</i><button type="button" data-d="1" data-f="${f.id}" aria-label="Больше: ${f.l}">+</button></span></label>`;
-for(const k in F){const g=$('g-'+k);g.insertAdjacentHTML('beforeend',F[k].map(stepper).join(''))}
+for(const k in F)$('g-'+k).insertAdjacentHTML('beforeend',F[k].map(stepper).join(''));
 $('g-model').insertAdjacentHTML('beforeend',`<label class="f range" data-m="volume"><span class="lb">Заполнение <b id="infv"></b></span><input type="range" id="infill" min="0" max="100" step="5"></label>`);
 $('mat').innerHTML=MATS.map(m=>`<option>${m.n}</option>`).join('');
 
@@ -194,7 +177,7 @@ const hm=h=>{const t=Math.round(h*60);return t<60?t+' мин':Math.floor(t/60)+'
 
 function fill(){
  all.forEach(f=>{const el=$(f.id);if(document.activeElement!==el)el.value=S[f.id]===''||S[f.id]==null?'':String(S[f.id]).replace('.',',')});
- $('infill').value=S.infill;$('mat').value=S.mat;$('urg').value=S.urg;$('rnd').value=S.rnd;
+ $('infill').value=S.infill;$('mat').value=S.mat;
 }
 function calc(){
  const dens=g('dens')||1, infill=g('infill')/100, qty=Math.max(1,Math.round(g('qty')));
@@ -202,59 +185,47 @@ function calc(){
  const th=num(S.th),tm=num(S.tm),auto=th==null&&tm==null;
  const flow=g('flow');
  const t=auto?(flow>0?w/dens*1000/flow/3600:0):(th||0)+(tm||0)/60;
- const lifeH=g('life')*30.4*g('hpd');
- const amortH=lifeH>0?g('pcost')/lifeH:0, wearH=amortH+g('maint');
+ const wearH=g('res')>0?g('pcost')/g('res'):0;
  const material=w/1000*g('price'), elec=g('power')/1000*t*g('tariff'), wear=t*wearH;
  const scrap=(material+elec+wear)*g('scrap')/100;
  const cost=material+elec+wear+scrap;
- const machine=t*g('machine'), post=g('postmin')/60*g('labor'), model=g('modmin')/60*g('labor')/qty;
- const base=cost+machine+post+model;
- const coef=S.mkmode==='tiers'?g(w<50?'k1':w<100?'k2':w<200?'k3':w<300?'k4':'k5'):1+g('mk')/100;
- const urg=num(S.urg)||1;
- const raw=base*coef*urg;
- const r=num(S.rnd)||1;
- let total=Math.max(raw*qty,g('minorder'));
- total=Math.ceil(total/r-1e-9)*r;
- const pp=total/qty, markup=pp-base;
- return {w,t,auto,qty,material,elec,wear,scrap,cost,machine,post,model,base,coef,urg,pp,total,markup,amortH,wearH,kwh:g('power')/1000*t,minHit:raw*qty<g('minorder')};
+ const pp=Math.round(cost*(1+g('mk')/100)), total=pp*qty;
+ return {w,t,auto,qty,material,elec,wear,scrap,cost,pp,total,markup:pp-cost,wearH,kwh:g('power')/1000*t};
 }
-const COL=['#7b6cff','#f5b83d','#3ec6c0','#ef6b6b','#5aa2ff','#c879e6','#8a8a9e'];
+const COL=['#7b6cff','#f5b83d','#3ec6c0','#ef6b6b','#8a8a9e'];
 function render(){
  const R=calc();
  document.querySelectorAll('[data-m]').forEach(el=>{const m=el.dataset.m;el.style.display=!m||m===S.mode?'':'none'});
  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
- document.querySelectorAll('#mkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mkmode));
- $('g-mkfixed').style.display=S.mkmode==='fixed'?'':'none';$('g-tiers').style.display=S.mkmode==='tiers'?'':'none';
  $('infv').textContent=S.infill+' %';
  $('modelHint').innerHTML=(S.mode==='volume'?`Вес по объёму: <b>${dec(R.w,0)} г</b> (стенки берём за четверть объёма, остальное по заполнению). `:'')+(R.auto?`Время не задано, оценка по подаче: <b>${hm(R.t)}</b>.`:'');
- $('wearHint').innerHTML=`Износ принтера: <b>${dec(R.wearH)} руб./ч</b> (амортизация ${dec(R.amortH)} + обслуживание ${dec(g('maint'))}).`;
- $('mkHint').innerHTML=S.mkmode==='tiers'?`Деталь ${dec(R.w,0)} г, коэффициент <b>×${dec(R.coef).replace(/,?0+$/,'')}</b>.`:'';
- const parts=[['Пластик',R.material],['Электричество',R.elec],['Износ принтера',R.wear],['Запас на брак',R.scrap],['Машинное время',R.machine],['Работа мастера',R.post+R.model],['Наценка и срочность',R.markup]];
+ $('wearHint').innerHTML=`Час печати обходится в <b>${dec(R.wearH+g('power')/1000*g('tariff'))} руб.</b>: износ ${dec(R.wearH)} + свет ${dec(g('power')/1000*g('tariff'))}.`;
+ const parts=[['Пластик',R.material],['Электричество',R.elec],['Износ принтера',R.wear],['Запас на брак',R.scrap],['Наценка',R.markup]];
  const sumP=parts.reduce((a,p)=>a+Math.max(0,p[1]),0)||1;
  $('bar').innerHTML=parts.map((p,i)=>p[1]>0?`<i style="width:${p[1]/sumP*100}%;background:${COL[i]}"></i>`:'').join('');
- $('rows').innerHTML=parts.map((p,i)=>`<li><s style="background:${COL[i]}"></s><span>${p[0]}</span><b>${rub(p[1])}</b></li>`).join('').replace(/(<li><s style="background:#5aa2ff)/,`<li class="sum"><s></s><span>Себестоимость</span><b>${rub(R.cost)}</b></li>$1`);
+ $('rows').innerHTML=parts.map((p,i)=>(i===4?`<li class="sum"><s></s><span>Себестоимость</span><b>${rub(R.cost)}</b></li>`:'')+`<li><s style="background:${COL[i]}"></s><span>${p[0]}</span><b>${rub(p[1])}</b></li>`).join('');
  $('pp').textContent=rub(R.pp);$('mpp').textContent=rub(R.pp);
- $('ppSub').textContent=R.minHit?`Сработал минимальный заказ ${rub(g('minorder'))}`:'Себестоимость, работа и наценка';
  $('tt').textContent=rub(R.total);$('pr').textContent=rub(R.total-R.cost*R.qty);
  $('meta').innerHTML=`<span>Вес</span><b>${dec(R.w,R.w<10?1:0)} г</b><span>Время печати</span><b>${hm(R.t)}${R.auto?' (оценка)':''}</b><span>Энергия</span><b>${dec(R.kwh)} кВт·ч</b><span>Партия</span><b>${R.qty} шт, ${dec(R.w*R.qty/1000,2)} кг</b>`;
+ const pg=R.w>0?R.pp/R.w:0;
+ $('mkt').innerHTML=R.w>0?`Это <b>${dec(pg,1)} руб./г</b>. ${pg<5?'Дешевле рынка: ниже 5 руб./г обычно не окупается ваше время.':pg<=10?'Уровень частных мастеров (4–10 руб./г).':pg<=26?'Уровень студий (9–26 руб./г).':'Дороже большинства студий (до 26 руб./г).'}`:'';
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- return R;
 }
 function setMat(n){S.mat=n;const m=MATS.find(x=>x.n===n);if(m&&m.p!=null){S.price=m.p;S.dens=m.d}}
+function custom(){const m=MATS.find(x=>x.n===S.mat);if(m&&m.p!=null&&(num(S.price)!==m.p||num(S.dens)!==m.d)){S.mat='Свой';$('mat').value='Свой'}}
 
 document.addEventListener('input',e=>{const t=e.target;if(!t.id)return;
- if(t.id==='infill'){S.infill=+t.value}else if(t.id in DEF&&t.tagName==='INPUT'){S[t.id]=t.value.trim();if(t.id==='price'||t.id==='dens'){const m=MATS.find(x=>x.n===S.mat);if(m&&(num(S.price)!==m.p||num(S.dens)!==m.d)){S.mat='Свой';$('mat').value='Свой'}}}
+ if(t.id==='infill')S.infill=+t.value;else if(t.tagName==='INPUT'&&t.id in DEF){S[t.id]=t.value.trim();if(t.id==='price'||t.id==='dens')custom()}
  render()});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='mat'){setMat(t.value);fill()}else if(t.id==='urg'||t.id==='rnd'){S[t.id]=t.value}else if(t.tagName==='INPUT'&&t.id in DEF&&t.id!=='infill'){fill()}
+ if(t.id==='mat'){setMat(t.value);fill()}else if(t.tagName==='INPUT'&&t.id in DEF&&t.id!=='infill')fill();
  render()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.f){const f=all.find(x=>x.id===b.dataset.f);const cur=num(S[f.id]);
   let v=(cur==null?0:cur)+f.s*b.dataset.d;v=Math.max(0,Math.round(v*1000)/1000);
   if(f.id==='qty')v=Math.max(1,v);S[f.id]=v;
-  if(f.id==='price'||f.id==='dens')S.mat='Свой';fill();render();return}
+  if(f.id==='price'||f.id==='dens')custom();fill();render();return}
  if(b.parentElement.id==='modeSeg'){S.mode=b.dataset.v;render();return}
- if(b.parentElement.id==='mkSeg'){S.mkmode=b.dataset.v;render();return}
  if(b.id==='reset'){S={...DEF};fill();render();return}
  if(b.id==='copy'){const R=calc();
   const txt=[`Расчёт 3D-печати`,`Материал: ${S.mat}, ${dec(R.w,0)} г на штуку`,`Время печати: ${hm(R.t)} на штуку`,`Количество: ${R.qty} шт`,`Цена за штуку: ${rub(R.pp)}`,`Итого: ${rub(R.total)}`].join('\n');
